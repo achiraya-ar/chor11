@@ -18,16 +18,14 @@ import type {
   OrgSettings,
   Signatories,
 } from "../types";
-import { createSampleData, DEFAULT_SETTINGS } from "../data/seed";
+import { createSampleData } from "../data/seed";
 import {
   activeEmployees,
   emptyMonth,
-  emptySignatories,
   fiscalMonths,
-  fiscalYearForDate,
   getMonthData,
 } from "./fiscal";
-import { getDaysInMonthCE, parseMonthKey } from "./thai";
+import { getDaysInMonthCE, parseMonthKey, todayIso } from "./thai";
 
 const STORAGE_KEY = "chor11-data-v2";
 
@@ -133,22 +131,6 @@ function loadInitialData(): AppData {
   return prepareLoadedData(createSampleData());
 }
 
-function createEmptyData(): AppData {
-  const year = fiscalYearForDate(new Date());
-  return {
-    version: 2,
-    settings: { ...DEFAULT_SETTINGS },
-    employees: [],
-    years: [
-      {
-        year,
-        signatories: emptySignatories(),
-        months: {},
-      },
-    ],
-  };
-}
-
 function newId(prefix: string): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return `${prefix}-${crypto.randomUUID()}`;
@@ -208,6 +190,8 @@ export interface StoreContextValue {
   /** กำหนด/ยกเลิกวันหยุดพิเศษของเดือน (ใช้กับทุกคนในเดือนนั้น) */
   toggleHoliday: (yearBE: number, monthKey: string, day: number) => void;
   clearMonth: (yearBE: number, monthKey: string) => void;
+  /** บันทึก/ยกเลิกสถานะการจ่ายค่าตอบแทนของเดือน */
+  setMonthPaid: (yearBE: number, monthKey: string, paid: boolean) => void;
   setAmountOverride: (
     yearBE: number,
     monthKey: string,
@@ -215,8 +199,6 @@ export interface StoreContextValue {
     amount: number | null,
   ) => void;
   replaceData: (data: AppData) => void;
-  resetSample: () => void;
-  clearAll: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -535,6 +517,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const setMonthPaid = useCallback((yearBE: number, monthKey: string, paid: boolean) => {
+    setData((prev) =>
+      updateMonthInYear(prev, yearBE, monthKey, (month) => ({
+        ...month,
+        paid: paid ? true : undefined,
+        paidDate: paid ? (month.paid && month.paidDate ? month.paidDate : todayIso()) : undefined,
+      })),
+    );
+  }, []);
 
   const setAmountOverride = useCallback(
     (
@@ -559,14 +550,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setData(prepareLoadedData(next));
   }, []);
 
-  const resetSample = useCallback(() => {
-    setData(prepareLoadedData(createSampleData()));
-  }, []);
-
-  const clearAll = useCallback(() => {
-    setData(createEmptyData());
-  }, []);
-
   const value = useMemo<StoreContextValue>(
     () => ({
       data,
@@ -586,10 +569,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       fillDefaultAttendance,
       toggleHoliday,
       clearMonth,
+      setMonthPaid,
       setAmountOverride,
       replaceData,
-      resetSample,
-      clearAll,
     }),
     [
       data,
@@ -609,10 +591,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       fillDefaultAttendance,
       toggleHoliday,
       clearMonth,
+      setMonthPaid,
       setAmountOverride,
       replaceData,
-      resetSample,
-      clearAll,
     ],
   );
 

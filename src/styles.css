@@ -420,20 +420,6 @@ img {
   max-width: 760px;
 }
 
-.heading-year {
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--violet-700);
-  background: var(--violet-50);
-  border: 1px solid #e7e0f8;
-  border-radius: var(--radius-full);
-  padding: 3px 11px;
-  letter-spacing: 0;
-}
-
 /* ── Buttons ───────────────────────────────────────────────────────── */
 
 .btn {
@@ -4609,6 +4595,92 @@ img {
   letter-spacing: -0.3px;
 }
 
+.work-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+}
+
+.paid-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px 5px 6px;
+  border: 1px solid #dfe3e9;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, #ffffff, #f3f5f7);
+  color: var(--ink-soft);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 6px -4px rgba(30, 21, 51, 0.22);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.paid-status:hover {
+  border-color: #c9cfd8;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px -10px rgba(30, 21, 51, 0.32);
+}
+
+.paid-status:active {
+  transform: translateY(0);
+}
+
+.paid-status:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.16);
+}
+
+.paid-status__icon {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #e9ecf0;
+  color: #7c8594;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.paid-status__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.paid-status__text strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5d6572;
+  white-space: nowrap;
+}
+
+.paid-status.is-paid {
+  border-color: #86efac;
+  background: linear-gradient(180deg, #f2fdf5, #dcfce7);
+  box-shadow: 0 8px 18px -12px rgba(5, 150, 105, 0.55);
+}
+
+.paid-status.is-paid:hover {
+  border-color: #4ade80;
+  box-shadow: 0 10px 20px -12px rgba(5, 150, 105, 0.6);
+}
+
+.paid-status.is-paid .paid-status__icon {
+  background: #16a34a;
+  color: white;
+  box-shadow: 0 4px 10px -4px rgba(22, 163, 74, 0.55);
+}
+
+.paid-status.is-paid .paid-status__text strong {
+  color: #047857;
+}
+
 .work-period-controls {
   display: flex;
   align-items: center;
@@ -4617,6 +4689,7 @@ img {
 }
 
 .year-select-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -5435,6 +5508,166 @@ img {
 
 .year-select--month {
   width: 168px;
+}
+
+/* ── Custom month dropdown (paid months shown in green) ───────────── */
+
+.month-select-wrap {
+  position: relative;
+}
+
+.year-picker__trigger {
+  min-width: 126px;
+}
+
+.year-picker__menu {
+  min-width: 170px;
+}
+
+.month-picker__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 176px;
+  height: 34px;
+  padding: 0 8px 0 11px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--violet-50);
+  color: var(--violet-800);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.month-picker__trigger:hover {
+  border-color: var(--violet-300);
+}
+
+.month-picker__trigger[aria-expanded="true"] {
+  border-color: var(--violet-500);
+  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+
+.month-picker__trigger.is-paid {
+  border-color: #86efac;
+  background: var(--green-50);
+  color: var(--green-700);
+}
+
+.month-picker__trigger.is-paid:hover {
+  border-color: #4ade80;
+  background: #dcfce7;
+}
+
+.month-picker__value {
+  flex: 1;
+  text-align: left;
+}
+
+.month-picker__paid {
+  font-size: 11px;
+  font-weight: 700;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.month-picker__caret {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform var(--dur) var(--ease);
+}
+
+.month-picker__caret.is-open {
+  transform: rotate(180deg);
+}
+
+.month-picker__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  min-width: 236px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: white;
+  border: 1px solid #e7e1f3;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -20px rgba(30, 21, 51, 0.38);
+}
+
+.month-picker__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.month-picker__option:hover {
+  background: #f5f3ff;
+}
+
+.month-picker__option.is-active {
+  background: var(--violet-50);
+  color: var(--violet-800);
+  font-weight: 700;
+}
+
+.month-picker__option.is-paid {
+  color: #15803d;
+}
+
+.month-picker__option.is-paid .month-picker__option-label {
+  font-weight: 600;
+}
+
+.month-picker__option.is-paid:hover {
+  background: #f0fdf4;
+}
+
+.month-picker__option.is-paid.is-active {
+  background: #dcfce7;
+  color: #047857;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .work-period-controls .year-select-wrap {
+    position: relative;
+  }
+  .work-period-controls .month-select-wrap {
+    min-width: 0;
+  }
+  .work-period-controls .month-picker__trigger {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  .work-period-controls .year-select-wrap:first-child .month-picker__trigger {
+    flex: 0 0 146px;
+    width: 146px;
+  }
 }
 
 .att-day-cell {

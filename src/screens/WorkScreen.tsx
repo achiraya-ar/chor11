@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CalendarPlus,
+  CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Circle,
   Download,
   Eraser,
   Eye,
@@ -82,6 +85,7 @@ export function WorkScreen({
     fillDefaultAttendance,
     toggleHoliday,
     clearMonth,
+    setMonthPaid,
     setAmountOverride,
   } = useStore();
   const { pushToast } = useToast();
@@ -124,6 +128,9 @@ export function WorkScreen({
   const [overrideValue, setOverrideValue] = useState("");
   const [exporting, setExporting] = useState<"all" | "cover" | "request" | null>(null);
   const [preview, setPreview] = useState<PreviewRequest | null>(null);
+  const [periodMenu, setPeriodMenu] = useState<"year" | "month" | null>(null);
+  const yearMenuRef = useRef<HTMLDivElement | null>(null);
+  const monthMenuRef = useRef<HTMLDivElement | null>(null);
   const [coverGroups, setCoverGroups] = useState<string[][]>(() =>
     selectedIds.length > 0 ? [selectedIds] : [],
   );
@@ -155,7 +162,27 @@ export function WorkScreen({
     dragActionRef.current = undefined;
     setOverrideTarget(null);
     setHolidayMode(false);
+    setPeriodMenu(null);
   }, [monthKey, yearBE]);
+
+  useEffect(() => {
+    if (!periodMenu) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      const activeRef = periodMenu === "year" ? yearMenuRef.current : monthMenuRef.current;
+      if (!activeRef?.contains(event.target as Node)) {
+        setPeriodMenu(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPeriodMenu(null);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [periodMenu]);
 
   // ค่าเริ่มต้น: วันจันทร์–ศุกร์ที่ผ่านมาแล้ว (ถึงวันนี้) = มาทำงาน (/)
   // เฉพาะช่องที่ยังว่าง — ไม่ทับเครื่องหมายลา/พัก/ป่วย/วันหยุดพิเศษที่มีอยู่แล้ว
@@ -324,6 +351,17 @@ export function WorkScreen({
     }
   };
 
+  const isPaid = Boolean(monthData.paid);
+  const handleTogglePaid = () => {
+    const next = !isPaid;
+    setMonthPaid(yearBE, monthKey, next);
+    pushToast(
+      next
+        ? `ทำเครื่องหมายว่าจ่ายค่าตอบแทนเดือน${info.fullLabel} แล้ว`
+        : `เปลี่ยนเดือน${info.fullLabel} เป็นยังไม่ได้จ่าย`,
+      next ? "success" : "info",
+    );
+  };
   const handleSelectAll = () => {
     setIncluded(yearBE, monthKey, null);
   };
@@ -435,41 +473,113 @@ export function WorkScreen({
   return (
     <div className="page page--work">
       <div className="work-header">
-        <h1>
-          {info.fullLabel}
-          <span className="heading-year">ปีงบ {yearBE}</span>
-        </h1>
+        <div className="work-heading">
+          <h1>{info.fullLabel}</h1>
+          <button
+            type="button"
+            className={`paid-status ${isPaid ? "is-paid" : ""}`}
+            onClick={handleTogglePaid}
+            aria-pressed={isPaid}
+            title={
+              isPaid
+                ? "คลิกเพื่อเปลี่ยนเป็นยังไม่ได้จ่าย"
+                : "คลิกเพื่อบันทึกว่าเดือนนี้จ่ายค่าตอบแทนแล้ว"
+            }
+          >
+            <span className="paid-status__icon" aria-hidden="true">
+              {isPaid ? <CheckCircle2 size={17} /> : <Circle size={16} />}
+            </span>
+            <span className="paid-status__text">
+              <strong>{isPaid ? "จ่ายแล้ว" : "ยังไม่ได้จ่าย"}</strong>
+            </span>
+          </button>
+        </div>
         <div className="work-period-controls">
-          <label className="year-select-wrap">
+          <div className="year-select-wrap" ref={yearMenuRef}>
             <span>ปีงบประมาณ</span>
-            <select
-              className="select year-select"
-              value={yearBE}
-              onChange={(event) => handleYearChange(Number(event.target.value))}
+            <button
+              type="button"
+              className="month-picker__trigger year-picker__trigger"
+              onClick={() => setPeriodMenu((prev) => (prev === "year" ? null : "year"))}
+              aria-haspopup="listbox"
+              aria-expanded={periodMenu === "year"}
               aria-label="เลือกปีงบประมาณ"
             >
-              {sortedYears.map((year) => (
-                <option key={year.year} value={year.year}>
-                  ปีงบ {year.year}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="year-select-wrap">
+              <span className="month-picker__value">ปีงบ {yearBE}</span>
+              <ChevronDown
+                size={15}
+                className={`month-picker__caret ${periodMenu === "year" ? "is-open" : ""}`.trim()}
+              />
+            </button>
+            {periodMenu === "year" && (
+              <div
+                className="month-picker__menu year-picker__menu"
+                role="listbox"
+                aria-label="เลือกปีงบประมาณ"
+              >
+                {sortedYears.map((year) => {
+                  const active = year.year === yearBE;
+                  return (
+                    <button
+                      key={year.year}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      className={`month-picker__option ${active ? "is-active" : ""}`.trim()}
+                      onClick={() => {
+                        setPeriodMenu(null);
+                        if (year.year !== yearBE) handleYearChange(year.year);
+                      }}
+                    >
+                      <span className="month-picker__option-label">ปีงบ {year.year}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <div className="year-select-wrap month-select-wrap" ref={monthMenuRef}>
             <span>เดือน</span>
-            <select
-              className="select year-select year-select--month"
-              value={monthKey}
-              onChange={(event) => onChangePeriod(yearBE, event.target.value)}
+            <button
+              type="button"
+              className={`month-picker__trigger ${isPaid ? "is-paid" : ""}`}
+              onClick={() => setPeriodMenu((prev) => (prev === "month" ? null : "month"))}
+              aria-haspopup="listbox"
+              aria-expanded={periodMenu === "month"}
               aria-label="เลือกเดือน"
             >
-              {months.map((month) => (
-                <option key={month.key} value={month.key}>
-                  {month.fullLabel}
-                </option>
-              ))}
-            </select>
-          </label>
+              <span className="month-picker__value">{info.fullLabel}</span>
+              {isPaid && <span className="month-picker__paid">✓ จ่ายแล้ว</span>}
+              <ChevronDown
+                size={15}
+                className={`month-picker__caret ${periodMenu === "month" ? "is-open" : ""}`.trim()}
+              />
+            </button>
+            {periodMenu === "month" && (
+              <div className="month-picker__menu" role="listbox" aria-label="เลือกเดือน">
+                {months.map((month) => {
+                  const monthPaid = Boolean(yearRecord?.months[month.key]?.paid);
+                  const active = month.key === monthKey;
+                  return (
+                    <button
+                      key={month.key}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      className={`month-picker__option ${monthPaid ? "is-paid" : ""} ${active ? "is-active" : ""}`.trim()}
+                      onClick={() => {
+                        setPeriodMenu(null);
+                        if (month.key !== monthKey) onChangePeriod(yearBE, month.key);
+                      }}
+                    >
+                      <span className="month-picker__option-label">{month.fullLabel}</span>
+                      {monthPaid && <span className="month-picker__paid">✓ จ่ายแล้ว</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
           <div className="month-arrows">
             <button
               type="button"

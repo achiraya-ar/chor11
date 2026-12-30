@@ -89,6 +89,10 @@ export interface MonthData {
   overrides?: Record<string, number>;
   /** วันที่เป็นวันหยุดพิเศษของเดือนนี้ (เลขวันที่ 1–31) — แสดงเป็นแถบสีเทาจุด ๆ */
   specialHolidays?: number[];
+  /** ค่าตอบแทนของเดือนนี้จ่ายแล้วหรือยัง */
+  paid?: boolean;
+  /** วันที่บันทึกว่าจ่ายแล้ว รูปแบบ YYYY-MM-DD (ค.ศ.) */
+  paidDate?: string;
 }
 
 export interface FiscalYear {

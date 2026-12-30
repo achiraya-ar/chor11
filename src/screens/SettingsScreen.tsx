@@ -5,7 +5,6 @@ import {
   Database,
   Download,
   Plus,
-  RotateCcw,
   Trash2,
   Upload,
   UserCheck,
@@ -47,8 +46,6 @@ export function SettingsScreen() {
     addFiscalYear,
     deleteFiscalYear,
     replaceData,
-    resetSample,
-    clearAll,
   } = useStore();
   const { pushToast } = useToast();
 
@@ -72,8 +69,6 @@ export function SettingsScreen() {
   const [newYearValue, setNewYearValue] = useState("");
   const [addYearError, setAddYearError] = useState("");
   const [deleteYearTarget, setDeleteYearTarget] = useState<FiscalYear | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
   const [pendingImport, setPendingImport] = useState<AppData | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -409,14 +404,6 @@ export function SettingsScreen() {
                 onChange={(event) => handleImportFile(event.target.files?.[0])}
               />
             </div>
-            <div className="data-danger">
-              <Button variant="ghost" icon={<RotateCcw size={16} />} onClick={() => setConfirmReset(true)}>
-                คืนค่าข้อมูลตัวอย่าง 68–69
-              </Button>
-              <Button variant="ghost" icon={<Trash2 size={16} />} onClick={() => setConfirmClear(true)}>
-                ล้างข้อมูลทั้งหมด
-              </Button>
-            </div>
           </section>
         </div>
       </div>
@@ -473,30 +460,6 @@ export function SettingsScreen() {
           pushToast(`ลบปีงบประมาณ ${deleteYearTarget.year} แล้ว`, "info");
         }}
         onClose={() => setDeleteYearTarget(null)}
-      />
-
-      <ConfirmDialog
-        open={confirmReset}
-        title="คืนค่าข้อมูลตัวอย่าง 68–69?"
-        message="ข้อมูลปัจจุบันทั้งหมดจะถูกแทนที่ด้วยข้อมูลตัวอย่างจากไฟล์ปีงบ 68 และ 69 (บุคลากร 4 คน และตารางวันปฏิบัติงาน)"
-        confirmLabel="คืนค่าข้อมูลตัวอย่าง"
-        onConfirm={() => {
-          resetSample();
-          pushToast("คืนค่าข้อมูลตัวอย่างปีงบ 68–69 แล้ว");
-        }}
-        onClose={() => setConfirmReset(false)}
-      />
-
-      <ConfirmDialog
-        open={confirmClear}
-        title="ล้างข้อมูลทั้งหมด?"
-        message="บุคลากร ตารางวันปฏิบัติงาน และปีงบประมาณทั้งหมดจะถูกลบ เหลือเพียงปีงบประมาณว่างหนึ่งปีสำหรับเริ่มต้นใหม่"
-        confirmLabel="ล้างข้อมูลทั้งหมด"
-        onConfirm={() => {
-          clearAll();
-          pushToast("ล้างข้อมูลทั้งหมดแล้ว", "info");
-        }}
-        onClose={() => setConfirmClear(false)}
       />
 
       <ConfirmDialog
